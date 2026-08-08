@@ -46,9 +46,39 @@ Maven 仓库地址：
 - Maven Central：`https://repo1.maven.org/maven2/com/alibaba/rocketmq/rocketmq-client/3.2.6/`
 - 检索页：`https://mvnrepository.com/artifact/com.alibaba.rocketmq/rocketmq-client/3.2.6`
 
-### 一键拉取全部依赖 JAR
+### 已验证的完整依赖清单
 
-建一个临时 `pom.xml`，用 `maven-dependency-plugin` 把所有传递依赖收集到 `target/lib`：
+以下为 **RocketMQ 3.2.6 运行时所需的最小 JAR 集合**（实测通过）。`rocketmq-client-3.2.6.jar` 本身不内含传递依赖，必须把所有 JAR 放入同一目录，客户端启动时会自动加载。
+
+| JAR | 版本 | 说明 |
+|-----|------|------|
+| `rocketmq-client-3.2.6.jar` | 3.2.6 | RocketMQ 客户端核心 |
+| `rocketmq-common-3.2.6.jar` | 3.2.6 | 消息模型（Message / MessageExt 等） |
+| `rocketmq-remoting-3.2.6.jar` | 3.2.6 | 网络通信层（RemotingException 等） |
+| `netty-all-4.0.25.Final.jar` | 4.0.25.Final | 网络传输框架（remoting 依赖） |
+| `fastjson-1.2.84.jar` | 1.2.84 | JSON 序列化（remoting 依赖） |
+| `slf4j-api-1.7.36.jar` | 1.7.36 | 日志接口 |
+| `slf4j-simple-1.7.36.jar` | 1.7.36 | 日志实现（可用其他 SLF4J 实现替换） |
+
+> ⚠️ RocketMQ 3.2.6 发布于 2015 年，整体生态较老，仅建议在内网测试环境使用。`fastjson` 已升级到最新的 `1.2.84` 安全修复版。
+
+#### 直接下载
+
+```bash
+cd /opt/rocketmq3/lib  # 或 $ROCKETMQ_LIB_PATH
+
+wget "https://repo1.maven.org/maven2/com/alibaba/rocketmq/rocketmq-client/3.2.6/rocketmq-client-3.2.6.jar"
+wget "https://repo1.maven.org/maven2/com/alibaba/rocketmq/rocketmq-common/3.2.6/rocketmq-common-3.2.6.jar"
+wget "https://repo1.maven.org/maven2/com/alibaba/rocketmq/rocketmq-remoting/3.2.6/rocketmq-remoting-3.2.6.jar"
+wget "https://repo1.maven.org/maven2/io/netty/netty-all/4.0.25.Final/netty-all-4.0.25.Final.jar"
+wget "https://repo1.maven.org/maven2/com/alibaba/fastjson/1.2.84/fastjson-1.2.84.jar"
+wget "https://repo1.maven.org/maven2/org/slf4j/slf4j-api/1.7.36/slf4j-api-1.7.36.jar"
+wget "https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/1.7.36/slf4j-simple-1.7.36.jar"
+```
+
+### 一键拉取全部依赖 JAR（Maven 方式）
+
+也可以建一个临时 `pom.xml`，用 `maven-dependency-plugin` 把所有传递依赖一次性收集：
 
 ```xml
 <project>
@@ -67,8 +97,8 @@ Maven 仓库地址：
 ```
 
 ```bash
-mvn dependency:copy-dependencies -DoutputDirectory=target/lib
-sudo cp target/lib/*.jar /opt/rocketmq3/lib/   # 复制到默认加载目录
+mvn dependency:copy-dependencies -DoutputDirectory=.
+sudo cp *.jar /opt/rocketmq3/lib/   # 复制到默认加载目录
 ```
 
 ### 自定义 JAR 目录
