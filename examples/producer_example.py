@@ -11,7 +11,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 def main():
     config = ClientConfig(
         namesrv_addr="127.0.0.1:9876",
-        lib_path="/opt/rocketmq3/lib",
+        # lib_path 不传则自动读取环境变量 ROCKETMQ_LIB_PATH，未设置时回退 /opt/rocketmq3/lib
+        # 如需覆盖可显式传入：lib_path="/your/path"
         send_retry_times=3,
         send_timeout_ms=5000,
     )

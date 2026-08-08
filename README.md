@@ -17,8 +17,61 @@ Python3 RocketMQ 3.x 客户端库，基于 JPype 桥接 RocketMQ Java 客户端�
 
 - Python 3.8+
 - JDK 8（RocketMQ 3.2.6 依赖）
-- JPype1 >= 1.4.0
-- RocketMQ 3.2.6 JAR 包
+- JPype1 >= 1.7.1（requires-python 仍为 >=3.8；自带 Python 3.13/3.14 wheel，且含 macOS ARM64 预编译包，免源码编译）
+- RocketMQ 3.2.6 JAR 包（获取方式见下方「获取 RocketMQ Java 客户端」）
+
+## 获取 RocketMQ 3.2.6 Java 客户端
+
+本库通过 JPype 桥接 RocketMQ 3.2.6 的 Java 客户端，但**不自带 JAR 包**，需自行准备并放到 `ROCKETMQ_LIB_PATH`（默认 `/opt/rocketmq3/lib`），运行时会自动加载该目录下所有 JAR。
+
+> ⚠️ RocketMQ 3.x 使用旧的 `com.alibaba.rocketmq` 命名空间（**不是** 4.x+ 的 `org.apache.rocketmq`），坐标与官方新版完全不同。
+
+### Maven 坐标（Maven Central）
+
+```xml
+<dependency>
+    <groupId>com.alibaba.rocketmq</groupId>
+    <artifactId>rocketmq-client</artifactId>
+    <version>3.2.6</version>
+</dependency>
+```
+
+Maven 仓库地址：
+- Maven Central：`https://repo1.maven.org/maven2/com/alibaba/rocketmq/rocketmq-client/3.2.6/`
+- 检索页：`https://mvnrepository.com/artifact/com.alibaba.rocketmq/rocketmq-client/3.2.6`
+
+### 一键拉取全部依赖 JAR
+
+建一个临时 `pom.xml`，用 `maven-dependency-plugin` 把所有传递依赖收集到 `target/lib`：
+
+```xml
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>tmp</groupId>
+  <artifactId>rmq-libs</artifactId>
+  <version>1.0</version>
+  <dependencies>
+    <dependency>
+      <groupId>com.alibaba.rocketmq</groupId>
+      <artifactId>rocketmq-client</artifactId>
+      <version>3.2.6</version>
+    </dependency>
+  </dependencies>
+</project>
+```
+
+```bash
+mvn dependency:copy-dependencies -DoutputDirectory=target/lib
+sudo cp target/lib/*.jar /opt/rocketmq3/lib/   # 复制到默认加载目录
+```
+
+### 自定义 JAR 目录
+
+若不放默认路径，用环境变量指定：
+
+```bash
+export ROCKETMQ_LIB_PATH=/path/to/your/rocketmq3/lib
+```
 
 ## 安装
 

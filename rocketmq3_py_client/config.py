@@ -29,7 +29,10 @@ class ClientConfig:
     """
 
     namesrv_addr: str
-    lib_path: str = os.environ.get("ROCKETMQ_LIB_PATH", "/opt/rocketmq3/lib")
+    # 使用 default_factory：每次构造时才读取环境变量，而非模块导入时固定
+    lib_path: str = field(
+        default_factory=lambda: os.environ.get("ROCKETMQ_LIB_PATH", "/opt/rocketmq3/lib")
+    )
     jvm_args: List[str] = field(
         default_factory=lambda: [
             "-ea",

@@ -30,10 +30,14 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "JPype1>=1.4.0,<2.0.0",
+    # JPype1 是通用 Python↔JVM 桥接器，与 RocketMQ 版本无关；
+    # 1.7.1 起自带 macOS ARM64 预编译 wheel（1.7.0 无），requires-python 仍为 >=3.8
+    "JPype1>=1.7.1,<2.0.0",
 ]
 dynamic = ["version"]
 
