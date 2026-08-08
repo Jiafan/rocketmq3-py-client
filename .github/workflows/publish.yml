@@ -1,5 +1,7 @@
 name: Publish to PyPI
 
+# 人工在 GitHub 上为 tag 创建并 Publish Release 才触发发布（安全闸门）；
+# 推 tag 不会自动发布，需手动点 Release。
 on:
   release:
     types: [published]
