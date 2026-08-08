@@ -70,36 +70,3 @@ with PullConsumer("cg", "127.0.0.1:9876") as consumer:
             print(msg.msg_id, msg.body)
 ```
 
-## 项目结构
-
-```
-rocketmq3-py-client/
-├── rocketmq3_py_client/
-│   ├── __init__.py          # 统一导出
-│   ├── config.py            # 配置管理
-│   ├── exceptions.py        # 异常体系
-│   ├── jvm_manager.py       # JVM 单例管理器
-│   ├── java_classes.py      # Java 类工厂（缓存）
-│   ├── converter.py         # Java↔Python 对象转换
-│   ├── models.py            # 消息模型 + 建造者
-│   ├── producer.py          # 生产者（策略模式）
-│   ├── consumer_pull.py     # Pull 消费者
-│   ├── consumer_push.py     # Push 消费者（观察者）
-│   └── retry.py             # 重试装饰器
-├── examples/
-├── tests/
-├── requirements.txt
-└── pyproject.toml
-```
-
-## 设计模式
-
-| 模式 | 应用 |
-|------|------|
-| 单例模式 | JVM 生命周期管理 |
-| 工厂模式 | Java 类加载与缓存 |
-| 适配器模式 | Java 对象 → Python 模型转换 |
-| 策略模式 | 同步/异步/单向发送 |
-| 观察者模式 | Push 消费者消息监听 |
-| 建造者模式 | Message 链式构建 |
-| 上下文管理器 | 资源自动释放 |
