@@ -54,13 +54,15 @@ class JVMManager:
         self,
         lib_path: str = "/opt/rocketmq3/lib",
         jvm_args: Optional[List[str]] = None,
+        java_home: Optional[str] = None,
     ) -> None:
         """
         启动 JVM（已启动则跳过）
 
         Args:
-            lib_path:  RocketMQ JAR 包目录
-            jvm_args:  额外的 JVM 参数
+            lib_path:   RocketMQ JAR 包目录
+            jvm_args:   额外的 JVM 参数
+            java_home:  显式指定 JDK 路径（JPype1 需 JDK 11+），为空则自动探测
 
         Raises:
             JVMStartError: JVM 启动失败
@@ -88,6 +90,10 @@ class JVMManager:
             args = ["-ea", "-Djava.awt.headless=true"]
             if jvm_args:
                 args.extend(jvm_args)
+
+            # 显式指定 JDK 路径（JPype1 需 JDK 11+），优先于系统默认探测
+            if java_home:
+                os.environ["JAVA_HOME"] = java_home
 
             # 获取 JVM 路径
             try:

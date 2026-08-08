@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "rocketmq3-py-client"
 description = "Python3 client for legacy RocketMQ 3.x clusters (JPype bridge). Supports v3.x ONLY — for 4.x+ use the official rocketmq-client-python."
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.8,<3.13"
 license = { file = "LICENSE" }
 authors = [
     { name = "加帆", email = "jiafan.zhang@qq.com" }
@@ -30,14 +30,13 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "Programming Language :: Python :: 3.13",
-    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    # JPype1 是通用 Python↔JVM 桥接器，与 RocketMQ 版本无关；
-    # 1.7.1 起自带 macOS ARM64 预编译 wheel（1.7.0 无），requires-python 仍为 >=3.8
-    "JPype1>=1.7.1,<2.0.0",
+    # JPype1 1.5.x 是最后一个支持 Java 8 的版本线；1.6.0+ 起要求 JDK 11+。
+    # 1.5.2 自带 macOS universal2 预编译包（含 arm64），Apple Silicon 免源码编译，
+    # 支持 Python 3.8~3.12（已放弃 3.13/3.14，故 requires-python 上限设为 3.13）。
+    "JPype1>=1.5.0,<1.6.0",
 ]
 dynamic = ["version"]
 

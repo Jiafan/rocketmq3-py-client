@@ -79,6 +79,7 @@ class Producer:
             self._jvm.start(
                 lib_path=self._config.lib_path,
                 jvm_args=self._config.jvm_args,
+                java_home=self._config.java_home,
             )
 
         try:

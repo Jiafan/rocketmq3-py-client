@@ -15,10 +15,16 @@ Python3 RocketMQ 3.x 客户端库，基于 JPype 桥接 RocketMQ Java 客户端�
 
 ## 环境要求
 
-- Python 3.8+
-- JDK 8（RocketMQ 3.2.6 依赖）
-- JPype1 >= 1.7.1（requires-python 仍为 >=3.8；自带 Python 3.13/3.14 wheel，且含 macOS ARM64 预编译包，免源码编译）
+- Python 3.8 ~ 3.12（已放弃 3.13 / 3.14 支持，换取 JDK 8 兼容性）
+- **JDK 8+**（默认依赖 JPype1 1.5.x，官方支持 Java 8；JDK 11+ 亦可向后兼容运行）
+- JPype1 >= 1.5.0, < 1.6.0（最后支持 Java 8 的版本线；自带 macOS universal2 预编译包，含 arm64，Apple Silicon 免源码编译）
 - RocketMQ 3.2.6 JAR 包（获取方式见下方「获取 RocketMQ Java 客户端」）
+
+> 💡 **本库默认兼容 JDK 8**：只要本机 `JAVA_HOME` 指向 JDK 8（或任意 8+），无需特殊处理即可启动。若需强制指定某个 JDK，仍可用 `java_home`：
+> ```python
+> config = ClientConfig(namesrv_addr="...", java_home="/Library/Java/JavaVirtualMachines/jdk1.8.0_xxx.jdk/Contents/Home")
+> ```
+> ⚠️ 注意：JPype1 1.6.0+ 不再支持 Java 8（要求 11+）。如切换到 1.6.0+，须将 `JAVA_HOME` 指向 JDK 11+，且 Python 上限为 3.12（本库已锁定 1.5.x，因此保持 JDK 8 兼容）。
 
 ## 获取 RocketMQ 3.2.6 Java 客户端
 

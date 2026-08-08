@@ -22,6 +22,7 @@ class ClientConfig:
     Attributes:
         namesrv_addr:      NameServer 地址，如 "192.168.1.100:9876" 或 "a:9876;b:9876"
         lib_path:          RocketMQ JAR 包目录
+        java_home:         显式指定 JDK 路径（JPype1 需 JDK 11+）；为空则自动探测
         jvm_args:          额外 JVM 参数
         send_retry_times:  发送失败重试次数（默认 2，不含首次）
         send_timeout_ms:   发送超时毫秒（默认 3000）
@@ -33,6 +34,8 @@ class ClientConfig:
     lib_path: str = field(
         default_factory=lambda: os.environ.get("ROCKETMQ_LIB_PATH", "/opt/rocketmq3/lib")
     )
+    # 显式指定 JDK 路径（JPype1 需 JDK 11+）；为空则由 JPype1 自动探测（读 JAVA_HOME）
+    java_home: Optional[str] = None
     jvm_args: List[str] = field(
         default_factory=lambda: [
             "-ea",
