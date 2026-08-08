@@ -83,8 +83,20 @@ class JVMManager:
             if not os.path.isdir(lib_path):
                 raise JVMStartError(f"JAR 目录不存在: {lib_path}")
 
-            # 构建 classpath —— 使用目录通配符加载所有 JAR
-            classpath = [os.path.join(lib_path, "*.jar")]
+            # 显式列举目录内所有 .jar 文件。
+            # ⚠️ JVM 的 classpath 通配符只认「目录/*」，不认「*.jar」；
+            # 「lib/*.jar」会被当字面文件名而找不到，导致 JAR 未加载。
+            # 用 glob 显式展开最稳妥，且跨 JPype1 版本一致。
+            import glob as _glob
+
+            jar_files = sorted(_glob.glob(os.path.join(lib_path, "*.jar")))
+            if not jar_files:
+                raise JVMStartError(
+                    f"JAR 目录 {lib_path} 下未找到任何 .jar 文件，"
+                    f"请确认已放入 RocketMQ 3.x 客户端 JAR 包"
+                )
+            # 同时把目录本身加入（部分场景下 JDK 仍需目录形式的 classpath）
+            classpath = jar_files + [lib_path]
 
             # 默认参数 + 用户自定义参数
             args = ["-ea", "-Djava.awt.headless=true"]
