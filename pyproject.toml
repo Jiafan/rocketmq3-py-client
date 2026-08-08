@@ -40,6 +40,12 @@ dependencies = [
 ]
 dynamic = ["version"]
 
+[project.optional-dependencies]
+# 开发 / 测试依赖。安装方式：pip install -e ".[test]"
+test = [
+    "pytest>=7.0,<9.0",
+]
+
 [project.urls]
 Homepage = "https://github.com/Jiafan/rocketmq3-py-client"
 "Bug Tracker" = "https://github.com/Jiafan/rocketmq3-py-client/issues"

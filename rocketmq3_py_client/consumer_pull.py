@@ -180,7 +180,7 @@ class PullConsumer:
         try:
             MessageQueueClass = RocketMQClasses.get_message_queue()
             mq = MessageQueueClass(queue.topic, queue.broker_name, queue.queue_id)
-            return int(self._consumer.getConsumeOffset(mq))
+            return int(self._consumer.fetchConsumeOffset(mq, False))
         except Exception as e:
             logger.warning("获取消费位点失败: %s", e)
             raise
