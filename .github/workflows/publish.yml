@@ -1,0 +1,32 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    environment: pypi          # 在 GitHub repo Settings > Environments 创建名为 pypi 的环境
+    permissions:
+      id-token: write          # 启用 PyPI Trusted Publishing (OIDC)，无需明文 token
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tooling
+        run: python -m pip install --upgrade build twine
+
+      - name: Build distributions
+        run: python -m build
+
+      - name: Verify distributions
+        run: twine check dist/*
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        # 需先在 PyPI 账号 > Publishing 中为该包配置 Trusted Publisher，
+        # 对应 Workflow name: Publish to PyPI, Environment: pypi

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rocketmq3-py-client"
+description = "Python3 client for legacy RocketMQ 3.x clusters (JPype bridge). Supports v3.x ONLY — for 4.x+ use the official rocketmq-client-python."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { file = "LICENSE" }
+authors = [
+    { name = "加帆", email = "jiafan.zhang@qq.com" }
+]
+keywords = [
+    "rocketmq",
+    "rocketmq3",
+    "rocketmq-3.2.6",
+    "messaging",
+    "mq",
+    "jms",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "JPype1>=1.4.0,<2.0.0",
+]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/Jiafan/rocketmq3-py-client"
+"Bug Tracker" = "https://github.com/Jiafan/rocketmq3-py-client/issues"
+"Documentation" = "https://github.com/Jiafan/rocketmq3-py-client#readme"
+
+[tool.setuptools.dynamic]
+version = { attr = "rocketmq3_py_client.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["rocketmq3_py_client*"]
+exclude = ["tests*", "examples*"]
+
+[tool.setuptools.package-data]
+rocketmq3_py_client = ["py.typed"]

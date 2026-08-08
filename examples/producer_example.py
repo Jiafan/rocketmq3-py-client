@@ -1,0 +1,53 @@
+"""生产者示例"""
+
+import json
+import logging
+
+from rocketmq3_py_client import ClientConfig, Producer
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
+
+
+def main():
+    config = ClientConfig(
+        namesrv_addr="127.0.0.1:9876",
+        lib_path="/opt/rocketmq3/lib",
+        send_retry_times=3,
+        send_timeout_ms=5000,
+    )
+
+    # 使用 with 语句自动管理生命周期
+    with Producer("test_producer_group", "127.0.0.1:9876", config=config) as producer:
+        # 同步发送
+        body = json.dumps({"user_id": 12345, "action": "login"}).encode("utf-8")
+        result = producer.send(
+            topic="test_topic",
+            body=body,
+            tags="user_event",
+            keys="key_12345",
+        )
+        print(f"同步发送结果: {result}")
+
+        # 单向发送
+        producer.send_oneway("test_topic", b"oneway message", tags="fast")
+        print("单向发送完成")
+
+        # 异步发送
+        def on_success(r):
+            print(f"异步发送成功: {r}")
+
+        def on_error(e):
+            print(f"异步发送失败: {e}")
+
+        producer.send_async(
+            topic="test_topic",
+            body=b"async message",
+            callback=on_success,
+            error_callback=on_error,
+            tags="async",
+        )
+        print("异步发送已提交")
+
+
+if __name__ == "__main__":
+    main()
