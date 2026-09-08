@@ -55,14 +55,22 @@ class JVMManager:
         lib_path: str = "/opt/rocketmq3/lib",
         jvm_args: Optional[List[str]] = None,
         java_home: Optional[str] = None,
+        log_level: Optional[str] = None,
+        log_path: Optional[str] = None,
+        log_config_file: Optional[str] = None,
+        log_console: bool = False,
     ) -> None:
         """
         启动 JVM（已启动则跳过）
 
         Args:
-            lib_path:   RocketMQ JAR 包目录
-            jvm_args:   额外的 JVM 参数
-            java_home:  显式指定 JDK 路径（JPype1 需 JDK 11+），为空则自动探测
+            lib_path:        RocketMQ JAR 包目录
+            jvm_args:        额外的 JVM 参数
+            java_home:       显式指定 JDK 路径（JPype1 需 JDK 11+），为空则自动探测
+            log_level:       RocketMQ Java 日志级别（None=不干预）
+            log_path:        RocketMQ Java 日志文件路径
+            log_config_file: 用户自带的 logback/log4j XML（优先级最高）
+            log_console:     是否同时输出日志到控制台
 
         Raises:
             JVMStartError: JVM 启动失败
@@ -98,8 +106,20 @@ class JVMManager:
             # 同时把目录本身加入（部分场景下 JDK 仍需目录形式的 classpath）
             classpath = jar_files + [lib_path]
 
-            # 默认参数 + 用户自定义参数
-            args = ["-ea", "-Djava.awt.headless=true"]
+            # RocketMQ 日志配置：必须在 startJVM 的 -D 里注入才生效
+            # （ClientLogger 在类加载的 static 块中读取，JVM 启动后再设已无效）
+            from .rocketmq_logging import build_log_jvm_args
+
+            log_args = build_log_jvm_args(
+                jar_files=jar_files,
+                log_level=log_level,
+                log_path=log_path,
+                log_config_file=log_config_file,
+                log_console=log_console,
+            )
+
+            # 默认参数 + 日志配置参数 + 用户自定义参数（用户自定义放最后，可覆盖前者）
+            args = ["-ea", "-Djava.awt.headless=true"] + log_args
             if jvm_args:
                 args.extend(jvm_args)
 

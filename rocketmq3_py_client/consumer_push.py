@@ -105,6 +105,10 @@ class PushConsumer:
                 lib_path=self._config.lib_path,
                 jvm_args=self._config.jvm_args,
                 java_home=self._config.java_home,
+                log_level=self._config.log_level,
+                log_path=self._config.log_path,
+                log_config_file=self._config.log_config_file,
+                log_console=self._config.log_console,
             )
 
         try:

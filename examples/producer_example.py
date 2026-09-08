@@ -15,6 +15,14 @@ def main():
         # 如需覆盖可显式传入：lib_path="/your/path"
         send_retry_times=3,
         send_timeout_ms=5000,
+        # RocketMQ Java 客户端日志：心跳等 INFO 日志刷屏时可降级为 WARN/ERROR
+        # 也可用环境变量替代：
+        #   export ROCKETMQ_CLIENT_LOG_LEVEL=WARN
+        #   export ROCKETMQ_CLIENT_LOG_PATH=/var/log/myapp/rocketmq_client.log
+        # 注意：需在创建 Producer 之前设置（JVM 启动时注入），且 lib_path 下要有
+        # logback/log4j 实现 JAR，详见 README「RocketMQ Java 客户端日志配置」
+        # log_level="WARN",
+        # log_path="/var/log/myapp/rocketmq_client.log",
     )
 
     # 使用 with 语句自动管理生命周期

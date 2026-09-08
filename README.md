@@ -12,6 +12,8 @@ Python3 RocketMQ 3.x 客户端库，基于 JPype 桥接 RocketMQ Java 客户端�
 - **完整异常体系**：Java 异常自动翻译为 Python 异常
 - **配置驱动**：通过 `ClientConfig` 统一管理参数
 - **消息建造者**：链式 API 构建消息
+- **Java 日志可控**：通过环境变量配置 RocketMQ Java 客户端的日志级别与日志文件路径，
+  轻松抑制心跳等 INFO 日志刷屏
 
 ## 环境要求
 
@@ -108,6 +110,81 @@ sudo cp *.jar /opt/rocketmq3/lib/   # 复制到默认加载目录
 ```bash
 export ROCKETMQ_LIB_PATH=/path/to/your/rocketmq3/lib
 ```
+
+## RocketMQ Java 客户端日志配置
+
+默认情况 RocketMQ Java 客户端以 **INFO** 级别输出心跳、Rebalance、Broker 地址变更等日志，容易刷屏干扰排查。本库支持用环境变量调整**日志级别**和**日志文件路径**。
+
+### 环境变量
+
+| 环境变量 | 说明 | 默认值 |
+|---|---|---|
+| `ROCKETMQ_CLIENT_LOG_LEVEL` | 日志级别：`ALL`/`TRACE`/`DEBUG`/`INFO`/`WARN`/`ERROR`/`OFF` | 不干预（保持 RocketMQ 原生默认 INFO） |
+| `ROCKETMQ_CLIENT_LOG_PATH` | 日志文件绝对路径 | `~/logs/rocketmqlogs/rocketmq_client.log` |
+| `ROCKETMQ_CLIENT_LOG_CONSOLE` | 是否同时输出到控制台 `true`/`false` | `false`（只写文件，不污染应用 stdout） |
+| `ROCKETMQ_CLIENT_LOG_CONFIGFILE` | 自带的 logback/log4j XML，**优先级最高** | 无 |
+
+### 用法
+
+只要抑制心跳 INFO 日志：
+
+```bash
+export ROCKETMQ_CLIENT_LOG_LEVEL=WARN
+```
+
+同时指定日志级别与落盘路径：
+
+```bash
+export ROCKETMQ_CLIENT_LOG_LEVEL=WARN
+export ROCKETMQ_CLIENT_LOG_PATH=/data/logs/myapp/rocketmq_client.log
+```
+
+也可以在代码里显式传入（优先级高于环境变量读取时的默认值）：
+
+```python
+from rocketmq3_py_client import ClientConfig, Producer
+
+config = ClientConfig(
+    namesrv_addr="127.0.0.1:9876",
+    log_level="WARN",
+    log_path="/data/logs/myapp/rocketmq_client.log",
+    log_console=False,
+)
+
+with Producer("my_group", "127.0.0.1:9876", config=config) as producer:
+    producer.send("topic", b"hello")
+```
+
+完全接管日志（自行编写 logback XML，需 `ch.qos.logback` 命名空间）：
+
+```bash
+export ROCKETMQ_CLIENT_LOG_CONFIGFILE=/etc/myapp/my_logback.xml
+```
+
+### ⚠️ 生效前提（重要）
+
+日志配置是 RocketMQ 的 `ClientLogger` 在**类加载时**读取 `-Drocketmq.client.log.configFile` 完成的，因此：
+
+1. **必须在创建 Producer / Consumer 之前设置**。JVM 一旦启动就无法更改，同一进程以**首个**客户端的配置为准。
+2. **classpath 中必须有日志实现 JAR**，否则配置不会生效。RocketMQ 3.2.6 只依赖 `slf4j-api`（接口），**不含** logback/log4j 实现 —— 若你的 `lib_path` 目录里没有这些 JAR，slf4j 走 NOP 绑定（完全静默），此时本库会在日志中给出告警：
+
+   ```
+   已设置 RocketMQ 日志配置，但 classpath 中未发现任何日志实现 JAR (logback-classic / slf4j-log4j12)
+   ```
+
+   解决办法是把日志实现一并放进 `lib_path`。在上面的一键拉取 `pom.xml` 中追加：
+
+   ```xml
+   <dependency>
+       <groupId>ch.qos.logback</groupId>
+       <artifactId>logback-classic</artifactId>
+       <version>1.0.13</version>
+   </dependency>
+   ```
+
+   然后重新 `mvn dependency:copy-dependencies`。若你偏好 log4j，放入 `slf4j-log4j12` + `log4j` 即可，本库会自动识别应使用哪种 XML 格式。
+
+> 💡 本库在生成配置时会显式设置 **root logger**。若不设置，logback 会回退到「DEBUG + ConsoleAppender」默认行为，把日志直接打到控制台 —— 这正是很多场景日志失控的原因。
 
 ## 安装
 
